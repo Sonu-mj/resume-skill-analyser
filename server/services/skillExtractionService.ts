@@ -405,16 +405,53 @@ CRITICAL SECURITY & EXTRACTION RULES:
       { name: 'Distributed Systems', category: 'domain' },
       { name: 'Team Leadership', category: 'soft' },
       { name: 'Problem Solving', category: 'soft' },
+      // Data / analytics skills
+      { name: 'SQL', category: 'technical' },
+      { name: 'Excel', category: 'tool' },
+      { name: 'Power BI', category: 'tool' },
+      { name: 'Tableau', category: 'tool' },
+      { name: 'Looker', category: 'tool' },
+      { name: 'Pandas', category: 'technical' },
+      { name: 'NumPy', category: 'technical' },
+      { name: 'scikit-learn', category: 'technical' },
+      { name: 'Matplotlib', category: 'technical' },
+      { name: 'Seaborn', category: 'technical' },
+      { name: 'Statistics', category: 'domain' },
+      { name: 'Data Analysis', category: 'domain' },
+      { name: 'Data Analytics', category: 'domain' },
+      { name: 'Data Visualization', category: 'domain' },
+      { name: 'Data Engineering', category: 'domain' },
+      { name: 'Machine Learning', category: 'domain' },
+      { name: 'Deep Learning', category: 'domain' },
+      { name: 'ETL', category: 'domain' },
+      { name: 'Apache Spark', category: 'tool' },
+      { name: 'Airflow', category: 'tool' },
+      { name: 'dbt', category: 'tool' },
+      { name: 'Snowflake', category: 'tool' },
+      { name: 'TensorFlow', category: 'technical' },
+      { name: 'PyTorch', category: 'technical' },
+      // General software skills
+      { name: 'Java', category: 'technical' },
+      { name: 'JavaScript', category: 'technical' },
+      { name: 'MySQL', category: 'technical' },
+      { name: 'MongoDB', category: 'technical' },
+      { name: 'Git', category: 'tool' },
+      { name: 'GitHub', category: 'tool' },
+      { name: 'Linux', category: 'tool' },
+      { name: 'Azure', category: 'tool' },
     ];
 
     for (const item of knownSkillsList) {
-      if (lowerText.includes(item.name.toLowerCase())) {
-        const sentenceMatch = text.match(new RegExp(`[^.?!\\n]*${item.name}[^.?!\\n]*`, 'i'));
+      // Whole-word match so short names like "Go" or "Git" do not match
+      // inside unrelated words such as "going" or "digital".
+      const escaped = item.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const wordMatch = new RegExp(`(?<![A-Za-z0-9+#])${escaped}(?![A-Za-z0-9+#])`, 'i');
+      if (wordMatch.test(text)) {
+        const sentenceMatch = text.match(new RegExp(`[^.?!\\n]*${escaped}[^.?!\\n]*`, 'i'));
         rawSkills.push({
           name: item.name,
           category: item.category,
-          proficiency: 'advanced',
-          yearsOfExperience: 3,
+          proficiency: 'intermediate',
           evidenceSnippet: sentenceMatch ? sentenceMatch[0].trim() : `Referenced ${item.name} in resume`,
           isExplicit: true,
         });

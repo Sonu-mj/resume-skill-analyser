@@ -32,9 +32,9 @@ export function loadServerConfig(): ServerConfig {
     } else if (process.env.APP_PORT) {
       const parsed = parseInt(process.env.APP_PORT, 10);
       if (!isNaN(parsed) && parsed > 0) port = parsed;
-    } else if (process.env.PORT && process.env.PORT !== '8080') {
-      // Note: in Cloud Run containers, PORT=8080 is reserved by Nginx reverse proxy.
-      // The Node app must bind to port 3000.
+    } else if (process.env.PORT) {
+      // Hosting platforms (Render, Cloud Run, etc.) assign the port via PORT.
+      // The app must bind to exactly that port, including 8080.
       const parsed = parseInt(process.env.PORT, 10);
       if (!isNaN(parsed) && parsed > 0) port = parsed;
     }

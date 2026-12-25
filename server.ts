@@ -6,7 +6,6 @@
 
 import http from 'http';
 import express from 'express';
-import { createServer as createViteServer } from 'vite';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { serverConfig } from './server/config/env.ts';
@@ -110,7 +109,9 @@ export async function createExpressApp(existingHttpServer?: http.Server) {
     });
   } else {
     const isHmrDisabled = process.env.DISABLE_HMR === 'true';
-    const vitePromise = createViteServer({
+    // Load Vite lazily so production never depends on the dev server.
+    const vitePromise = import('vite').then(({ createServer: createViteServer }) =>
+      createViteServer({
       server: {
         middlewareMode: true,
         hmr: isHmrDisabled ? false : undefined,
@@ -120,8 +121,9 @@ export async function createExpressApp(existingHttpServer?: http.Server) {
           ? { server: existingHttpServer }
           : undefined,
       },
-      appType: 'spa',
-    });
+        appType: 'spa',
+      })
+    );
 
     let viteMiddlewares: ((req: express.Request, res: express.Response, next: express.NextFunction) => void) | null = null;
     vitePromise
